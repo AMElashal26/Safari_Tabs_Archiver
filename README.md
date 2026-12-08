@@ -22,6 +22,67 @@ This **Apple Shortcut** allows you to quickly archive all open Safari tabs into 
 
 ---
 
+## Markdown readback test (macOS)
+
+**Archive Safari Tabs — Markdown Readback Test** is a separate test copy for the Markdown export. It captures the titles and full URLs of two disposable Safari tabs, writes a new `.md` file, and compares the saved file byte for byte with the expected Markdown before offering to close any tabs. The iCloud link below is for the original shortcut. Use the steps here to recreate the test copy in macOS Shortcuts.
+
+### Wire the test copy
+
+1. Duplicate the shortcut and set **Find Tab** to **URL contains** `safari-readback-test-5-`. Keep the tab objects from **Find Tab** for the optional close branch.
+2. For each captured tab, put its title and URL on separate lines. Use **Combine Text** with **New Lines** to build the export text.
+3. Add **Run Shell Script** immediately after **Combine Text**. Select **zsh**, set **Input** to **Combined Text**, and pass it **to stdin**. The example below uses `~/Documents/Safari Tab Archives`. Set `archive_dir` to your preferred destination.
+4. After the script, add **Choose from Menu** with **Keep tabs open** and **Close verified tabs**. Leave the keep-open branch empty. Put the closing loop entirely inside **Close verified tabs**, repeat over the captured tab objects, and pass **Repeat Item** to **Close Tab**. Keep the test copy focused on Markdown so it can run without creating notes or sending email.
+
+```zsh
+# Stop on unhandled errors and refuse to overwrite an existing archive.
+set -eu
+setopt noclobber
+
+archive_dir="$HOME/Documents/Safari Tab Archives"
+test_url_a='https://example.com/?safari-readback-test-5-a'
+test_url_b='https://example.org/?safari-readback-test-5-b'
+
+# Read Combined Text from Shortcuts.
+captured_text="$(/bin/cat)"
+
+# Require both full URLs as separate lines before creating a file.
+for url in "$test_url_a" "$test_url_b"; do
+  if ! /usr/bin/printf '%s\n' "$captured_text" | /usr/bin/grep -Fqx -- "$url"; then
+    /usr/bin/printf 'Export stopped. Capture is missing %s\n' "$url" >&2
+    exit 1
+  fi
+done
+
+# Put a fresh export ID in the filename and a hidden Markdown comment.
+export_id="$(/usr/bin/uuidgen)"
+expected="$(/usr/bin/printf '# Safari Tabs\n\n<!-- export-id: %s -->\n\n%s' "$export_id" "$captured_text")"
+out="$archive_dir/Safari-tabs-$export_id.md"
+
+/bin/mkdir -p "$archive_dir"
+umask 077
+/usr/bin/printf '%s\n' "$expected" > "$out"
+
+# Reopen the exact destination and compare it with the expected bytes.
+# Use the same printf format so both sides include the final newline.
+if ! /usr/bin/cmp -s "$out" <(/usr/bin/printf '%s\n' "$expected"); then
+  /usr/bin/printf 'Markdown verification failed. Tabs were left open.\n' >&2
+  exit 1
+fi
+
+# Return the verified file path. Shortcuts can now show the close menu.
+/usr/bin/printf '%s\n' "$out"
+```
+
+### Test Case 5
+
+1. Open only `https://example.com/?safari-readback-test-5-a` from the test pair and run the shortcut. It should report the missing second URL and stop before the close menu.
+2. Open `https://example.org/?safari-readback-test-5-b` in a second tab. Run the shortcut again and choose **Keep tabs open**.
+3. Open the new `Safari-tabs-<export-id>.md` from the destination folder. Confirm both full URLs are present and both Safari tabs are still open.
+
+The one-tab run stopped before the close menu. In the two-tab run, the saved file was reopened in Finder and both full URLs were confirmed. Both Safari tabs stayed open. The close loop was inspected in Shortcuts and was not run.
+
+---
+
 ## 📂 Installation  
 
 1. **Download the Shortcut**: [[iCloud Link to Shortcut](https://www.icloud.com/shortcuts/f3c249720e3d4212bca98c48599cae21)]  
