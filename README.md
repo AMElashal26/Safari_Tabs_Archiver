@@ -85,7 +85,7 @@ The one-tab run stopped before the close menu. In the two-tab run, the saved fil
 
 ## 📂 Installation  
 
-1. **Download the Shortcut**: [[iCloud Link to Shortcut](https://www.icloud.com/shortcuts/f3c249720e3d4212bca98c48599cae21)]  
+1. **Download the Shortcut**: [[iCloud Link to Shortcut](https://www.icloud.com/shortcuts/2a703bef8aa141cba57533649950ba62)]  
 2. Open the **Shortcuts** app on your iPhone/iPad/Mac.  
 3. Tap **"Add Shortcut"** to import it.  
 4. *(Optional)* Customize the **destination options** in the Shortcut settings.  
