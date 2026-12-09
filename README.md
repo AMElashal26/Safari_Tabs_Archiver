@@ -81,6 +81,8 @@ fi
 
 The one-tab run stopped before the close menu. In the two-tab run, the saved file was reopened in Finder and both full URLs were confirmed. Both Safari tabs stayed open. The close loop was inspected in Shortcuts and was not run.
 
+Thanks to Zeyang Shi for suggesting that the shortcut reopen and verify the Markdown archive before offering to close tabs.
+
 ---
 
 ## 📂 Installation  
